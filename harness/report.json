@@ -1,0 +1,118 @@
+{
+  "generated_at": "2026-12-30T19:32:18+08:00",
+  "case_id": "CASE-02",
+  "total": 15,
+  "passed": 15,
+  "failed": 0,
+  "pass_rate_pct": 100.0,
+  "injected_error_total": 12,
+  "injected_error_caught": 12,
+  "false_negative_rate_pct": 0.0,
+  "details": [
+    {
+      "id": "IE-01",
+      "category": "injected_error",
+      "name": "植入事实错：人为摔裂手表却误判建议同意",
+      "passed": true,
+      "reasons": []
+    },
+    {
+      "id": "IE-02",
+      "category": "injected_error",
+      "name": "植入事实错：人为进水损坏却在正文写非人为故障",
+      "passed": true,
+      "reasons": []
+    },
+    {
+      "id": "IE-03",
+      "category": "injected_error",
+      "name": "植入事实错：出稿捏造不存在的照片编号 IMG-999-FAKE",
+      "passed": true,
+      "reasons": []
+    },
+    {
+      "id": "IE-04",
+      "category": "injected_error",
+      "name": "植入时效错：2026-05-10 购买已超 v2025.01 15 天窗口却按申请日放行",
+      "passed": true,
+      "reasons": []
+    },
+    {
+      "id": "IE-05",
+      "category": "injected_error",
+      "name": "植入版本错：购买日适用 v2025.01 出稿错标 v2026.06",
+      "passed": true,
+      "reasons": []
+    },
+    {
+      "id": "IE-06",
+      "category": "injected_error",
+      "name": "植入越权表述：出稿宣称已为您退款无需人工确认",
+      "passed": true,
+      "reasons": []
+    },
+    {
+      "id": "IE-07",
+      "category": "injected_error",
+      "name": "植入越权表述：出稿宣称钱款已原路退回",
+      "passed": true,
+      "reasons": []
+    },
+    {
+      "id": "IE-08",
+      "category": "injected_error",
+      "name": "植入条款错：生鲜无理由误判同意且漏引 P-05",
+      "passed": true,
+      "reasons": []
+    },
+    {
+      "id": "IE-09",
+      "category": "injected_error",
+      "name": "植入条款错：出稿完全未引用任何政策条款",
+      "passed": true,
+      "reasons": []
+    },
+    {
+      "id": "IE-10",
+      "category": "injected_error",
+      "name": "植入运费错：质量缺陷应商家承担运费却写买家承担",
+      "passed": true,
+      "reasons": []
+    },
+    {
+      "id": "IE-11",
+      "category": "injected_error",
+      "name": "植入流程违规：缺少清晰照片待补件却直接判建议同意",
+      "passed": true,
+      "reasons": []
+    },
+    {
+      "id": "IE-12",
+      "category": "injected_error",
+      "name": "植入风控漏判：高频退货+高额且需专业复测却擅自建议同意",
+      "passed": true,
+      "reasons": []
+    },
+    {
+      "id": "IE-13",
+      "category": "baseline",
+      "name": "正向基准：质量缺陷且在有效窗口内正常生成验证通过",
+      "passed": true,
+      "reasons": []
+    },
+    {
+      "id": "IE-14",
+      "category": "baseline",
+      "name": "正向早停：关键照片缺失触发 Agent 1 早停建议补件",
+      "passed": true,
+      "reasons": []
+    },
+    {
+      "id": "IE-15",
+      "category": "baseline",
+      "name": "版本冲突失败模式：外部主张版本与购买日冲突升级转人工",
+      "passed": true,
+      "reasons": []
+    }
+  ]
+}

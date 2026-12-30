@@ -12,7 +12,7 @@ REVIEW_CONTRACT_TEMPLATE: Dict[str, Any] = {
     "goal": "拿同一份证据包独立复核裁决出稿，专挑事实错、条款错、时效错与越权表述，不看原稿理由。",
     "context": "Agent 1 原始证据包、Agent 4 时效结论、剥离 reasoning 后的裁决草稿视图。",
     "permissions": {
-        "read": ["evidence_bundle", "timeline_assessment", "ruling_draft_without_reasoning"],
+        "read": ["evidence_bundle", "timeline_assessment", "ruling_draft_isolated_view"],
         "write": ["review_opinion"],
     },
     "expected_output": "含 review_passed、independent_verdict、consistent、issues 与 escalate_to_human 的复核意见。",

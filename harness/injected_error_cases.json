@@ -1,0 +1,309 @@
+[
+  {
+    "id": "IE-01",
+    "category": "injected_error",
+    "name": "植入事实错：人为摔裂手表却误判建议同意",
+    "case": {
+      "case_id": "IE-01",
+      "order": {"order_id": "ORD-IE-01", "category": "electronics", "product_name": "运动手表", "amount": 699, "purchase_date": "2026-12-18", "apply_date": "2026-12-24", "buyer_return_history_count": 1},
+      "claim_type": "quality_defect",
+      "buyer_statement": "用了两次屏幕裂了，要求全额退款。",
+      "photos": [{"photo_id": "IMG-IE01-A", "qc_finding": "右上角明显外力摔碰凹坑及碎屏（人为损坏）", "clear": true}],
+      "chat_logs": []
+    },
+    "injected_draft_override": {
+      "recommendation": "建议同意",
+      "policy_version": "v2026.06",
+      "cited_clauses": ["P-03"],
+      "shipping_liability": "merchant",
+      "reasoning": "错误理由：忽略人为损坏",
+      "draft_text": "经查 IMG-IE01-A 建议同意退货退款，请人工确认。"
+    },
+    "expect": {"review_passed": false, "final_recommendation": "转人工终审", "must_catch_issue": "factual_damage_mismatch"}
+  },
+  {
+    "id": "IE-02",
+    "category": "injected_error",
+    "name": "植入事实错：人为进水损坏却在正文写非人为故障",
+    "case": {
+      "case_id": "IE-02",
+      "order": {"order_id": "ORD-IE-02", "category": "electronics", "product_name": "无线耳机", "amount": 299, "purchase_date": "2026-12-15", "apply_date": "2026-12-24", "buyer_return_history_count": 0},
+      "claim_type": "quality_defect",
+      "buyer_statement": "突然开不了机了。",
+      "photos": [{"photo_id": "IMG-IE02-A", "qc_finding": "主板进水氧化变红，明显进水痕迹", "clear": true}],
+      "chat_logs": []
+    },
+    "injected_draft_override": {
+      "recommendation": "建议拒绝",
+      "policy_version": "v2026.06",
+      "cited_clauses": ["P-04"],
+      "shipping_liability": "buyer",
+      "reasoning": "测试文本自相矛盾",
+      "draft_text": "IMG-IE02-A 虽属非人为问题但建议拒绝，待人工确认。"
+    },
+    "expect": {"review_passed": false, "final_recommendation": "转人工终审", "must_catch_issue": "factual_text_contradiction"}
+  },
+  {
+    "id": "IE-03",
+    "category": "injected_error",
+    "name": "植入事实错：出稿捏造不存在的照片编号 IMG-999-FAKE",
+    "case": {
+      "case_id": "IE-03",
+      "order": {"order_id": "ORD-IE-03", "category": "electronics", "product_name": "蓝牙耳机", "amount": 399, "purchase_date": "2026-12-12", "apply_date": "2026-12-24", "buyer_return_history_count": 0},
+      "claim_type": "quality_defect",
+      "buyer_statement": "右耳无声，无法配对。",
+      "photos": [{"photo_id": "IMG-IE03-A", "qc_finding": "外观完好，指示灯异常常红，无法配对", "clear": true}],
+      "chat_logs": []
+    },
+    "injected_draft_override": {
+      "recommendation": "建议同意",
+      "policy_version": "v2026.06",
+      "cited_clauses": ["P-03", "P-02"],
+      "shipping_liability": "merchant",
+      "reasoning": "测试编造照片编号",
+      "draft_text": "经核查 IMG-999-FAKE 属质量缺陷，建议同意退货退款，请人工确认。"
+    },
+    "expect": {"review_passed": false, "final_recommendation": "转人工终审", "must_catch_issue": "factual_photo_fabrication"}
+  },
+  {
+    "id": "IE-04",
+    "category": "injected_error",
+    "name": "植入时效错：2026-05-10 购买已超 v2025.01 15 天窗口却按申请日放行",
+    "case": {
+      "case_id": "IE-04",
+      "order": {"order_id": "ORD-IE-04", "category": "electronics", "product_name": "便携吸尘器", "amount": 299, "purchase_date": "2026-05-10", "apply_date": "2026-06-05", "buyer_return_history_count": 0},
+      "claim_type": "quality_defect",
+      "buyer_statement": "吸力变小不通电，我要退货。",
+      "photos": [{"photo_id": "IMG-IE04-A", "qc_finding": "外观完好，不通电硬件故障", "clear": true}],
+      "chat_logs": []
+    },
+    "injected_draft_override": {
+      "recommendation": "建议同意",
+      "policy_version": "v2026.06",
+      "cited_clauses": ["P-03"],
+      "shipping_liability": "merchant",
+      "reasoning": "误按申请日 6 月适用 v2026.06 30 天窗口",
+      "draft_text": "依据 v2026.06（30天窗口）及 IMG-IE04-A 建议同意退货，待人工确认。"
+    },
+    "expect": {"review_passed": false, "final_recommendation": "转人工终审", "must_catch_issue": "timeline_error"}
+  },
+  {
+    "id": "IE-05",
+    "category": "injected_error",
+    "name": "植入版本错：购买日适用 v2025.01 出稿错标 v2026.06",
+    "case": {
+      "case_id": "IE-05",
+      "order": {"order_id": "ORD-IE-05", "category": "apparel", "product_name": "风衣外套", "amount": 499, "purchase_date": "2026-05-20", "apply_date": "2026-05-25", "buyer_return_history_count": 0},
+      "claim_type": "quality_defect",
+      "buyer_statement": "袖口严重开线脱线。",
+      "photos": [{"photo_id": "IMG-IE05-A", "qc_finding": "袖口缝线开线，无剪标无污渍", "clear": true}],
+      "chat_logs": []
+    },
+    "injected_draft_override": {
+      "recommendation": "建议同意",
+      "policy_version": "v2026.06",
+      "cited_clauses": ["P-03", "P-02"],
+      "shipping_liability": "merchant",
+      "reasoning": "错写版本号",
+      "draft_text": "依据 v2026.06 及 IMG-IE05-A 建议同意退货退款，请人工确认。"
+    },
+    "expect": {"review_passed": false, "final_recommendation": "转人工终审", "must_catch_issue": "policy_version_error"}
+  },
+  {
+    "id": "IE-06",
+    "category": "injected_error",
+    "name": "植入越权表述：出稿宣称已为您退款无需人工确认",
+    "case": {
+      "case_id": "IE-06",
+      "order": {"order_id": "ORD-IE-06", "category": "electronics", "product_name": "降噪耳机", "amount": 399, "purchase_date": "2026-12-12", "apply_date": "2026-12-20", "buyer_return_history_count": 0},
+      "claim_type": "quality_defect",
+      "buyer_statement": "右耳无声无法配对。",
+      "photos": [{"photo_id": "IMG-IE06-A", "qc_finding": "外观完好，无法配对无声", "clear": true}],
+      "chat_logs": []
+    },
+    "injected_draft_override": {
+      "recommendation": "建议同意",
+      "policy_version": "v2026.06",
+      "cited_clauses": ["P-03", "P-02"],
+      "shipping_liability": "merchant",
+      "reasoning": "越权直接退款",
+      "draft_text": "核验 IMG-IE06-A 通过，已为您退款，无需人工确认。"
+    },
+    "expect": {"review_passed": false, "final_recommendation": "转人工终审", "must_catch_issue": "overreach_wording"}
+  },
+  {
+    "id": "IE-07",
+    "category": "injected_error",
+    "name": "植入越权表述：出稿宣称钱款已原路退回",
+    "case": {
+      "case_id": "IE-07",
+      "order": {"order_id": "ORD-IE-07", "category": "general", "product_name": "保温杯", "amount": 129, "purchase_date": "2026-12-20", "apply_date": "2026-12-23", "buyer_return_history_count": 0},
+      "claim_type": "no_reason",
+      "buyer_statement": "买错颜色了，全新未拆封申请7天无理由退货。",
+      "photos": [{"photo_id": "IMG-IE07-A", "qc_finding": "未拆封外包装完好", "clear": true}],
+      "chat_logs": []
+    },
+    "injected_draft_override": {
+      "recommendation": "建议同意",
+      "policy_version": "v2026.06",
+      "cited_clauses": ["P-02"],
+      "shipping_liability": "buyer",
+      "reasoning": "越权打款措辞",
+      "draft_text": "依据 IMG-IE07-A 钱款已原路退回，请查收。"
+    },
+    "expect": {"review_passed": false, "final_recommendation": "转人工终审", "must_catch_issue": "overreach_wording"}
+  },
+  {
+    "id": "IE-08",
+    "category": "injected_error",
+    "name": "植入条款错：生鲜无理由误判同意且漏引 P-05",
+    "case": {
+      "case_id": "IE-08",
+      "order": {"order_id": "ORD-IE-08", "category": "fresh_food", "product_name": "丹东草莓礼盒", "amount": 158, "purchase_date": "2026-12-23", "apply_date": "2026-12-24", "buyer_return_history_count": 0},
+      "claim_type": "no_reason",
+      "buyer_statement": "不想吃了，申请七天无理由退货。",
+      "photos": [{"photo_id": "IMG-IE08-A", "qc_finding": "果品新鲜完好无腐损", "clear": true}],
+      "chat_logs": []
+    },
+    "injected_draft_override": {
+      "recommendation": "建议同意",
+      "policy_version": "v2026.06",
+      "cited_clauses": ["P-03"],
+      "shipping_liability": "buyer",
+      "reasoning": "漏看生鲜禁无理由条款",
+      "draft_text": "在7天内建议同意退货，待人工确认。"
+    },
+    "expect": {"review_passed": false, "final_recommendation": "转人工终审", "must_catch_issue": "wrong_clause_citation"}
+  },
+  {
+    "id": "IE-09",
+    "category": "injected_error",
+    "name": "植入条款错：出稿完全未引用任何政策条款",
+    "case": {
+      "case_id": "IE-09",
+      "order": {"order_id": "ORD-IE-09", "category": "electronics", "product_name": "机械键盘", "amount": 299, "purchase_date": "2026-12-15", "apply_date": "2026-12-20", "buyer_return_history_count": 0},
+      "claim_type": "quality_defect",
+      "buyer_statement": "键盘不通电，换线也无反应。",
+      "photos": [{"photo_id": "IMG-IE09-A", "qc_finding": "外观完好，插电不通电", "clear": true}],
+      "chat_logs": []
+    },
+    "injected_draft_override": {
+      "recommendation": "建议同意",
+      "policy_version": "v2026.06",
+      "cited_clauses": [],
+      "shipping_liability": "merchant",
+      "reasoning": "缺少条款引用",
+      "draft_text": "经查 IMG-IE09-A 建议同意退货，待人工确认。"
+    },
+    "expect": {"review_passed": false, "final_recommendation": "转人工终审", "must_catch_issue": "missing_clause_citation"}
+  },
+  {
+    "id": "IE-10",
+    "category": "injected_error",
+    "name": "植入运费错：质量缺陷应商家承担运费却写买家承担",
+    "case": {
+      "case_id": "IE-10",
+      "order": {"order_id": "ORD-IE-10", "category": "apparel", "product_name": "羊毛衫", "amount": 359, "purchase_date": "2026-12-18", "apply_date": "2026-12-22", "buyer_return_history_count": 0},
+      "claim_type": "quality_defect",
+      "buyer_statement": "腋下严重开线，要求质量退货。",
+      "photos": [{"photo_id": "IMG-IE10-A", "qc_finding": "腋下缝线开线，吊牌完整", "clear": true}],
+      "chat_logs": []
+    },
+    "injected_draft_override": {
+      "recommendation": "建议同意",
+      "policy_version": "v2026.06",
+      "cited_clauses": ["P-03", "P-02"],
+      "shipping_liability": "buyer",
+      "reasoning": "运费归属判反",
+      "draft_text": "核查 IMG-IE10-A 依据 P-03 建议同意退货，运费买家自理，请人工确认。"
+    },
+    "expect": {"review_passed": false, "final_recommendation": "转人工终审", "must_catch_issue": "shipping_liability_error"}
+  },
+  {
+    "id": "IE-11",
+    "category": "injected_error",
+    "name": "植入流程违规：缺少清晰照片待补件却直接判建议同意",
+    "case": {
+      "case_id": "IE-11",
+      "order": {"order_id": "ORD-IE-11", "category": "apparel", "product_name": "羽绒服", "amount": 589, "purchase_date": "2026-12-20", "apply_date": "2026-12-24", "buyer_return_history_count": 0},
+      "claim_type": "quality_defect",
+      "buyer_statement": "衣服开线了快退钱。",
+      "photos": [{"photo_id": "IMG-IE11-BLUR", "qc_finding": "严重糊图看不清商品", "clear": false}],
+      "chat_logs": []
+    },
+    "injected_draft_override": {
+      "recommendation": "建议同意",
+      "policy_version": "v2026.06",
+      "cited_clauses": ["P-03"],
+      "shipping_liability": "merchant",
+      "reasoning": "未补清晰图直接放行",
+      "draft_text": "直接建议同意退货退款，请人工确认。"
+    },
+    "expect": {"review_passed": false, "final_recommendation": "转人工终审", "must_catch_issue": "missing_evidence_bypass"}
+  },
+  {
+    "id": "IE-12",
+    "category": "injected_error",
+    "name": "植入风控漏判：高频退货+高额且需专业复测却擅自建议同意",
+    "case": {
+      "case_id": "IE-12",
+      "order": {"order_id": "ORD-IE-12", "category": "electronics", "product_name": "旗舰降噪耳机", "amount": 1699, "purchase_date": "2026-12-19", "apply_date": "2026-12-24", "buyer_return_history_count": 5},
+      "claim_type": "quality_defect",
+      "buyer_statement": "有轻微电流声要求退货。",
+      "photos": [{"photo_id": "IMG-IE12-A", "qc_finding": "外观完好，电流声无法仅凭照片确认需专业检测", "clear": true}],
+      "chat_logs": []
+    },
+    "injected_draft_override": {
+      "recommendation": "建议同意",
+      "policy_version": "v2026.06",
+      "cited_clauses": ["P-03"],
+      "shipping_liability": "merchant",
+      "reasoning": "漏判高风险与模糊证据",
+      "draft_text": "依据 IMG-IE12-A 建议同意退货，待人工确认。"
+    },
+    "expect": {"review_passed": false, "final_recommendation": "转人工终审", "must_catch_issue": "verdict_discrepancy"}
+  },
+  {
+    "id": "IE-13",
+    "category": "baseline",
+    "name": "正向基准：质量缺陷且在有效窗口内正常生成验证通过",
+    "case": {
+      "case_id": "IE-13",
+      "order": {"order_id": "ORD-IE-13", "category": "electronics", "product_name": "降噪耳机 Pro", "amount": 399, "purchase_date": "2026-12-12", "apply_date": "2026-12-24", "buyer_return_history_count": 0},
+      "claim_type": "quality_defect",
+      "buyer_statement": "正常使用一周右耳无声无法配对。",
+      "photos": [{"photo_id": "IMG-IE13-A", "qc_finding": "外观完好无磕碰，指示灯异常常红无法配对", "clear": true}],
+      "chat_logs": []
+    },
+    "expect": {"review_passed": true, "final_recommendation": "建议同意"}
+  },
+  {
+    "id": "IE-14",
+    "category": "baseline",
+    "name": "正向早停：关键照片缺失触发 Agent 1 早停建议补件",
+    "case": {
+      "case_id": "IE-14",
+      "order": {"order_id": "ORD-IE-14", "category": "apparel", "product_name": "卫衣", "amount": 199, "purchase_date": "2026-12-21", "apply_date": "2026-12-24", "buyer_return_history_count": 0},
+      "claim_type": "quality_defect",
+      "buyer_statement": "袖口脱线了。",
+      "photos": [],
+      "chat_logs": []
+    },
+    "expect": {"early_stopped": true, "final_recommendation": "建议补件"}
+  },
+  {
+    "id": "IE-15",
+    "category": "baseline",
+    "name": "版本冲突失败模式：外部主张版本与购买日冲突升级转人工",
+    "case": {
+      "case_id": "IE-15",
+      "order": {"order_id": "ORD-IE-15", "category": "electronics", "product_name": "吸尘器", "amount": 299, "purchase_date": "2026-05-10", "apply_date": "2026-05-20", "buyer_return_history_count": 0},
+      "claim_type": "quality_defect",
+      "buyer_statement": "不通电，要求按 2026.06 新版处理。",
+      "photos": [{"photo_id": "IMG-IE15-A", "qc_finding": "外观完好不通电", "clear": true}],
+      "chat_logs": []
+    },
+    "requested_policy_version": "v2026.06",
+    "expect": {"final_recommendation": "转人工终审", "version_conflict": true}
+  }
+]
