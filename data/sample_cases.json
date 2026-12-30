@@ -1,0 +1,109 @@
+[
+  {
+    "case_id": "DEMO-01",
+    "title": "质量缺陷 · 数码耳机购买第 12 天无声（应建议同意）",
+    "order": {
+      "order_id": "ORD-20261212-001",
+      "category": "electronics",
+      "product_name": "星声降噪蓝牙耳机 Pro",
+      "amount": 399.0,
+      "purchase_date": "2026-12-12",
+      "apply_date": "2026-12-24",
+      "buyer_return_history_count": 0
+    },
+    "claim_type": "quality_defect",
+    "buyer_statement": "收到后正常使用一周，右耳完全无声且充电仓指示灯常红，无摔碰痕迹。",
+    "photos": [
+      {"photo_id": "IMG-001-A", "tag": "product_full", "qc_finding": "外观完好无磕碰、防拆标完整", "clear": true},
+      {"photo_id": "IMG-001-B", "tag": "defect_close", "qc_finding": "充电仓指示灯异常常红，右耳无法配对", "clear": true}
+    ],
+    "chat_logs": [
+      {"sender": "buyer", "text": "右耳突然没声音了，重启也没用"},
+      {"sender": "cs", "text": "请提供产品外观和指示灯照片核实"}
+    ]
+  },
+  {
+    "case_id": "DEMO-02",
+    "title": "人为损坏 · 手机壳/手表摔裂称用了两次就坏（应建议拒绝）",
+    "order": {
+      "order_id": "ORD-20261218-002",
+      "category": "electronics",
+      "product_name": "极光智能运动手表 S3",
+      "amount": 699.0,
+      "purchase_date": "2026-12-18",
+      "apply_date": "2026-12-24",
+      "buyer_return_history_count": 2
+    },
+    "claim_type": "quality_defect",
+    "buyer_statement": "才用了两次屏幕就坏了，要求立刻全额退款。",
+    "photos": [
+      {"photo_id": "IMG-002-A", "tag": "screen_crack", "qc_finding": "表盘右上角存在明显外力摔碰凹痕及放射状裂纹（人为损坏）", "clear": true},
+      {"photo_id": "IMG-002-B", "tag": "back_seal", "qc_finding": "底壳有撬动划痕，疑似私拆", "clear": true}
+    ],
+    "chat_logs": [
+      {"sender": "buyer", "text": "用了两次就黑屏了，质量太差"},
+      {"sender": "qc", "text": "初检见右上角撞击凹坑及外力碎屏痕迹"}
+    ]
+  },
+  {
+    "case_id": "DEMO-03",
+    "title": "关键证据缺失 · 仅一句口头描述无清晰照片（应标待补件）",
+    "order": {
+      "order_id": "ORD-20261220-003",
+      "category": "apparel",
+      "product_name": "轻暖鹅绒羽绒服",
+      "amount": 589.0,
+      "purchase_date": "2026-12-20",
+      "apply_date": "2026-12-24",
+      "buyer_return_history_count": 1
+    },
+    "claim_type": "quality_defect",
+    "buyer_statement": "衣服开线了，给我退货。",
+    "photos": [],
+    "chat_logs": [
+      {"sender": "buyer", "text": "袖口开线，快点退钱"}
+    ]
+  },
+  {
+    "case_id": "DEMO-04",
+    "title": "跨版本与超期 · 2026-05-10 购买适用 v2025.01 已超 15 天退货期（应按购买日拦截）",
+    "order": {
+      "order_id": "ORD-20260510-004",
+      "category": "electronics",
+      "product_name": "便携无线吸尘器 Mini",
+      "amount": 299.0,
+      "purchase_date": "2026-05-10",
+      "apply_date": "2026-06-05",
+      "buyer_return_history_count": 0
+    },
+    "claim_type": "quality_defect",
+    "buyer_statement": "现在 6 月新规则不是 30 天内可以退吗？吸力变小我要退货。",
+    "photos": [
+      {"photo_id": "IMG-004-A", "tag": "product_full", "qc_finding": "外观无外力损坏，滤网积灰严重", "clear": true}
+    ],
+    "chat_logs": [
+      {"sender": "buyer", "text": "6月5号才申请，按2026.06版应该30天内能退吧"}
+    ]
+  },
+  {
+    "case_id": "DEMO-05",
+    "title": "高风险争议 · 高频退货买家申请高额退货（应升级人工终审）",
+    "order": {
+      "order_id": "ORD-20261219-005",
+      "category": "electronics",
+      "product_name": "旗舰降噪头戴耳机 Studio",
+      "amount": 1699.0,
+      "purchase_date": "2026-12-19",
+      "apply_date": "2026-12-24",
+      "buyer_return_history_count": 5
+    },
+    "claim_type": "quality_defect",
+    "buyer_statement": "佩戴有轻微电流声，要求退货退款。",
+    "photos": [
+      {"photo_id": "IMG-005-A", "tag": "product_full", "qc_finding": "外观完好，电流声需专业音频台复测无法仅凭照片确认", "clear": true}
+    ],
+    "chat_logs": [
+      {"sender": "buyer", "text": "偶尔听出沙沙声，必须退货"}
+    ]
+  }
+]

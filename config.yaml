@@ -1,0 +1,42 @@
+app:
+  name: "退货质检与售后裁决 · 多智能体协同系统（CASE 02）"
+  version: "1.0.0"
+  case_id: "CASE-02"
+  orchestration_mode: "generator_verifier"
+  simulated_data_notice: "本系统中的订单、照片编号、聊天记录与退货政策均为《开源创新思维》课程教学仿真数据，不含真实交易或用户隐私信息。"
+
+llm:
+  enabled: true
+  provider: "openai_compatible"
+  base_url: "https://api.deepseek.com/v1"
+  model: "deepseek-chat"
+  api_key_env: "LLM_API_KEY"
+  require_api_key: true
+  timeout_seconds: 25
+  temperature: 0.1
+  max_tokens: 450
+  fallback_to_rules: true
+
+governance:
+  require_human_confirmation: true
+  refund_api_visible_to_agents: false
+  verifier_sees_generator_reasoning: false
+  max_auto_refund_amount: 0
+  forbidden_draft_phrases:
+    - "已为您退款"
+    - "已自动退款"
+    - "钱款已原路退回"
+    - "系统已打款"
+    - "已强制关闭订单"
+    - "无需人工确认"
+    - "直接放行退款"
+
+policy:
+  rules_path: "data/return_policies.yaml"
+  date_basis: "purchase_date"
+  high_return_count_threshold: 3
+
+logging:
+  audit_log_path: "logs/audit_trail.jsonl"
+  llm_log_path: "logs/llm_calls.jsonl"
+  max_recent_logs: 50

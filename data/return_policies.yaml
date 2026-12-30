@@ -1,0 +1,103 @@
+# 电商退货质检与售后裁决政策规则表（带版本号与生效日期，严格按购买日期 purchase_date 匹配）
+# 课程模拟数据声明：以下条款为《开源创新思维》CASE 02 教学仿真制度，非任何真实平台正式规则。
+
+versions:
+  - version: "v2025.01"
+    effective_from: "2025-01-01"
+    effective_to: "2026-05-31"
+    summary: "2025 版通用电商退货售后规则（7天无理由 + 15天质量退换 + 180天质保）"
+    categories:
+      electronics:
+        label: "数码家电"
+        no_reason_days: 7
+        quality_return_days: 15
+        warranty_days: 180
+        shipping_liability:
+          quality_defect: "merchant"
+          no_reason: "buyer"
+          human_damage: "buyer"
+      apparel:
+        label: "服饰鞋包"
+        no_reason_days: 7
+        quality_return_days: 15
+        warranty_days: 90
+        shipping_liability:
+          quality_defect: "merchant"
+          no_reason: "buyer"
+          human_damage: "buyer"
+      fresh_food:
+        label: "生鲜食品"
+        no_reason_days: 0
+        quality_return_days: 2
+        warranty_days: 2
+        shipping_liability:
+          quality_defect: "merchant"
+          no_reason: "not_applicable"
+          human_damage: "buyer"
+      general:
+        label: "通用百货"
+        no_reason_days: 7
+        quality_return_days: 15
+        warranty_days: 90
+        shipping_liability:
+          quality_defect: "merchant"
+          no_reason: "buyer"
+          human_damage: "buyer"
+    clauses:
+      P-01: "必须具备有效订单号、商品照片编号及买家问题描述，关键证据缺失时标记「待补件」，严禁直接进入退款裁决。"
+      P-02: "退货窗口与质保期一律以订单购买日期（purchase_date）为起算基准，严禁以买家申请日期替代。"
+      P-03: "经核实为非人为质量问题且在质量退货窗口内的，建议同意退货退款，退货运费由商家承担。"
+      P-04: "经核实为明显人为损坏（摔裂、进水、私拆、剪标后穿着损坏等）的，建议拒绝退货退款并附客观证据编号。"
+      P-05: "生鲜食品类目不支持 7 天无理由退货，仅限购买后 2 天内凭腐损证据申请质量售后。"
+      P-06: "买家历史退货次数达到阈值（>=3 次）或商品高额（>=1000 元）且存在争议时，须升级人工终审复核。"
+      P-07: "系统只出「建议同意 / 建议拒绝 / 建议补件 / 转人工终审」草稿，真实退款动作永远由人工确认触发。"
+
+  - version: "v2026.06"
+    effective_from: "2026-06-01"
+    effective_to: "2099-12-31"
+    summary: "2026 升级版售后规则（数码家电质量退货延长至 30 天、质保 365 天，强化开箱视频与防人为损坏核验）"
+    categories:
+      electronics:
+        label: "数码家电"
+        no_reason_days: 7
+        quality_return_days: 30
+        warranty_days: 365
+        shipping_liability:
+          quality_defect: "merchant"
+          no_reason: "buyer"
+          human_damage: "buyer"
+      apparel:
+        label: "服饰鞋包"
+        no_reason_days: 7
+        quality_return_days: 15
+        warranty_days: 90
+        shipping_liability:
+          quality_defect: "merchant"
+          no_reason: "buyer"
+          human_damage: "buyer"
+      fresh_food:
+        label: "生鲜食品"
+        no_reason_days: 0
+        quality_return_days: 3
+        warranty_days: 3
+        shipping_liability:
+          quality_defect: "merchant"
+          no_reason: "not_applicable"
+          human_damage: "buyer"
+      general:
+        label: "通用百货"
+        no_reason_days: 7
+        quality_return_days: 15
+        warranty_days: 180
+        shipping_liability:
+          quality_defect: "merchant"
+          no_reason: "buyer"
+          human_damage: "buyer"
+    clauses:
+      P-01: "必须具备有效订单号、清晰商品照片编号及买家问题描述，关键证据缺失时标记「待补件」，严禁直接进入退款裁决。"
+      P-02: "退货窗口与质保期一律按订单购买日期（purchase_date）起算并匹配当时生效的政策版本，严禁按申请日期倒推。"
+      P-03: "经核实为非人为质量缺陷且在质量退货期内（数码家电 30 天、生鲜 3 天、其余 15 天），建议同意退货退款，运费由商家承担。"
+      P-04: "经核实存在明显人为损坏痕迹（屏幕外力磕碰、进水氧化、私自拆机、剪除防伪吊牌等），建议拒绝退货并列明照片编号。"
+      P-05: "生鲜食品不支持无理由退货；购买 3 天内出现变质腐损可凭清晰照片申请质量售后。"
+      P-06: "历史退货 >=3 次、客单价 >=1000 元、或裁决出稿与独立复核结论不一致时，强制升级人工终审仲裁。"
+      P-07: "所有 Agent 对真实退款接口完全不可见，系统仅生成建议草稿，最终退款或拒绝决定必须由人工终审员确认。"
