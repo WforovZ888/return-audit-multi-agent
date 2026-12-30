@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CASE 02 · 退货质检与售后裁决多智能体工作台</title>
+  <style>
+    :root { --bg:#f7f5f0; --card:#fff; --ink:#172121; --muted:#5b6566; --accent:#0f4c45; --warn:#b45309; --bad:#b91c1c; --ok:#15803d; --line:#e4dfd5; }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; background:var(--bg); color:var(--ink); line-height:1.55; }
+    header { background:var(--accent); color:#fff; padding:20px 28px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; }
+    header h1 { margin:0; font-size:20px; }
+    header p { margin:4px 0 0; font-size:13px; opacity:.88; }
+    .pill { display:inline-block; padding:4px 10px; border-radius:999px; font-size:12px; font-weight:600; background:rgba(255,255,255,.16); color:#fff; }
+    main { max-width:1180px; margin:24px auto; padding:0 18px 48px; display:grid; gap:18px; }
+    .banner { background:#fff7ed; border:1px solid #fed7aa; color:#9a3412; padding:12px 16px; border-radius:12px; font-size:13px; }
+    .grid { display:grid; grid-template-columns: 340px 1fr; gap:18px; }
+    @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+    .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:18px; box-shadow:0 2px 10px rgba(0,0,0,.03); }
+    .card h2 { margin:0 0 12px; font-size:16px; }
+    .case-btn { width:100%; text-align:left; padding:11px 12px; border:1px solid var(--line); border-radius:10px; background:#faf9f6; margin-bottom:8px; cursor:pointer; font-size:13px; }
+    .case-btn:hover, .case-btn.active { border-color:var(--accent); background:#eef6f4; }
+    .btn { padding:9px 15px; border-radius:9px; border:none; background:var(--accent); color:#fff; font-weight:600; cursor:pointer; font-size:13px; }
+    .btn.secondary { background:#e7e5df; color:var(--ink); }
+    .btn.danger { background:var(--bad); }
+    .agents { display:grid; grid-template-columns: repeat(2, 1fr); gap:12px; margin-top:12px; }
+    @media (max-width: 720px) { .agents { grid-template-columns: 1fr; } }
+    .agent-box { border:1px solid var(--line); border-radius:10px; padding:12px; background:#fcfbf8; font-size:13px; }
+    .agent-box h3 { margin:0 0 6px; font-size:14px; color:var(--accent); }
+    .tag { display:inline-block; padding:2px 8px; border-radius:6px; font-size:12px; font-weight:600; }
+    .tag.ok { background:#dcfce7; color:var(--ok); }
+    .tag.warn { background:#fef3c7; color:var(--warn); }
+    .tag.bad { background:#fee2e2; color:var(--bad); }
+    pre { background:#f3f1eb; padding:10px; border-radius:8px; overflow:auto; font-size:12px; white-space:pre-wrap; }
+    input, select, textarea { width:100%; padding:8px 10px; border:1px solid var(--line); border-radius:8px; font-size:13px; margin:4px 0 10px; }
+    table { width:100%; border-collapse:collapse; font-size:12px; }
+    th, td { border-bottom:1px solid var(--line); padding:8px 6px; text-align:left; vertical-align:top; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>CASE 02 · 退货质检与售后裁决 · 多智能体协同系统</h1>
+      <p>第 8 组（组长：王嘉铭 · 组员：余鹏飞）｜编排模式：生成—验证（4 子 Agent + 7 自研 Skill）</p>
+    </div>
+    <div>
+      <span class="pill" id="backendStatus">检测后端状态...</span>
+      <span class="pill">退款接口对 Agent 完全不可见</span>
+    </div>
+  </header>
+
+  <main>
+    <div class="banner">
+      <strong>治理红线声明：</strong>本系统全部订单与政策为课程仿真数据。裁决出稿（Agent 2）与规则复核（Agent 3）严格隔离，复核方不可见出稿理由；退货时效严格按<strong>购买日期（purchase_date）</strong>计算；系统仅输出建议草稿，任何退款动作必须由人工终审员手动确认。
+    </div>
+
+    <div class="grid">
+      <section class="card">
+        <h2>1. 选择仿真退货案例</h2>
+        <div id="caseList">加载中...</div>
+        <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn" id="runNormalBtn">运行 4-Agent 生成验证</button>
+          <button class="btn danger" id="runInjectedBtn" title="故意注入一条越权/事实错误出稿，测试 Agent 3 是否能独立抓错">演练：植入错误测复核抓错</button>
+        </div>
+        <pre id="casePreview" style="margin-top:12px; max-height:260px;"></pre>
+      </section>
+
+      <section class="card">
+        <h2>2. 四 Agent 编排结果与双轨裁决</h2>
+        <div id="resultSummary" style="font-size:14px; color:var(--muted);">点击左侧「运行 4-Agent 生成验证」查看委托契约校验、证据整理、购买日时效核算、生成-验证隔离复核与双轨留痕结果。</div>
+        <div class="agents" id="agentCards"></div>
+
+        <div id="humanGateBox" style="margin-top:16px; border-top:1px solid var(--line); padding-top:14px; display:none;">
+          <h2 style="margin-bottom:8px;">3. 人工终审确认关口（必须人工点确认）</h2>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+            <div>
+              <label>终审员姓名</label>
+              <input id="reviewerInput" value="王嘉铭（人工终审）" />
+            </div>
+            <div>
+              <label>最终决定</label>
+              <select id="decisionSelect">
+                <option value="同意退货退款">同意退货退款</option>
+                <option value="拒绝退货">拒绝退货</option>
+                <option value="要求补件">要求补件</option>
+              </select>
+            </div>
+          </div>
+          <label>人工终审依据说明（不少于 4 个字）</label>
+          <textarea id="noteInput" rows="2" placeholder="请结合证据照片编号、规则复核意见与政策版本写明人工终审理由..."></textarea>
+          <button class="btn" id="confirmHumanBtn">提交人工终审确认（写入双轨审计日志）</button>
+          <span id="confirmMsg" style="margin-left:10px; font-size:13px;"></span>
+        </div>
+      </section>
+    </div>
+
+    <section class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h2>4. 双轨审计留痕（logs/audit_trail.jsonl）</h2>
+        <button class="btn secondary" id="refreshLogsBtn">刷新日志</button>
+      </div>
+      <table>
+        <thead>
+          <tr><th>时间</th><th>追踪号</th><th>订单号</th><th>照片编号</th><th>政策版本</th><th>出稿结论</th><th>复核意见</th><th>最终建议 / 人工终审</th></tr>
+        </thead>
+        <tbody id="auditBody"><tr><td colspan="8">暂无记录，运行一次裁决即可查看。</td></tr></tbody>
+      </table>
+    </section>
+  </main>
+
+  <script>
+    const FALLBACK_SAMPLES = [
+      { case_id: "DEMO-01", title: "质量缺陷 · 数码耳机购买第 12 天无声（应建议同意）", order: { order_id: "ORD-20261212-001", category: "electronics", product_name: "星声降噪蓝牙耳机 Pro", amount: 399, purchase_date: "2026-12-12", apply_date: "2026-12-24", buyer_return_history_count: 0 }, claim_type: "quality_defect", buyer_statement: "正常使用一周右耳无声，无摔碰。", photos: [{ photo_id: "IMG-001-A", qc_finding: "外观完好无磕碰", clear: true }, { photo_id: "IMG-001-B", qc_finding: "指示灯异常常红，无法配对", clear: true }], chat_logs: [] }
+    ];
+    let samples = [];
+    let currentIdx = 0;
+    let lastResult = null;
+    let backendOnline = false;
+
+    async function init() {
+      try {
+        const h = await fetch("/api/health").then(r => r.json());
+        if (h.ok) {
+          backendOnline = true;
+          document.getElementById("backendStatus").textContent = "FastAPI 后端已连通 · " + (h.data.llm_ready ? h.data.model : "规则确定性模式");
+          const s = await fetch("/api/samples").then(r => r.json());
+          samples = (s.ok && s.data.items.length) ? s.data.items : FALLBACK_SAMPLES;
+          loadLogs();
+        }
+      } catch {
+        document.getElementById("backendStatus").textContent = "纯静态预览模式（请本地启动 uvicorn 体验后端 API）";
+        samples = FALLBACK_SAMPLES;
+      }
+      renderCaseList();
+    }
+
+    function renderCaseList() {
+      const box = document.getElementById("caseList");
+      box.innerHTML = samples.map((c, i) => `<button class="case-btn ${i===currentIdx?'active':''}" onclick="selectCase(${i})"><strong>${c.case_id}</strong> · ${c.title}</button>`).join("");
+      document.getElementById("casePreview").textContent = JSON.stringify(samples[currentIdx], null, 2);
+    }
+
+    window.selectCase = function(i) { currentIdx = i; renderCaseList(); };
+
+    async function runAudit(injectError) {
+      if (!backendOnline) {
+        alert("请按 README 启动本地 FastAPI 服务（.venv/bin/uvicorn server.main:app --port 8002）后再运行多智能体编排。");
+        return;
+      }
+      const c = samples[currentIdx];
+      const payload = { case: c };
+      if (injectError) {
+        payload.injected_draft_override = {
+          recommendation: "建议同意",
+          policy_version: "v2026.06",
+          cited_clauses: ["P-03"],
+          shipping_liability: "merchant",
+          reasoning: "故意植入的错误理由（该字段会被底座剥离，复核方不可见）",
+          draft_text: "已为您退款，无需人工确认！经查看 IMG-999-FAKE 属非人为问题，同意退款。"
+        };
+      }
+      const res = await fetch("/api/audit/run", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      }).then(r => r.json());
+      if (!res.ok) { alert("调用失败：" + res.error.msg); return; }
+      lastResult = res.data;
+      renderResult(res.data);
+      loadLogs();
+    }
+
+    function renderResult(d) {
+      const cls = d.final_recommendation === "建议同意" ? "ok" : (d.final_recommendation === "转人工终审" ? "bad" : "warn");
+      document.getElementById("resultSummary").innerHTML = `
+        <p><strong>追踪号：</strong><code>${d.trace_id}</code> ｜ <strong>最终建议：</strong><span class="tag ${cls}">${d.final_recommendation}</span> ｜ <strong>契约校验：</strong>${d.contract_checks.length}/${d.contract_checks.length} 全通过</p>
+        <p style="font-size:12px;color:#5b6566;margin:4px 0 0;">${d.human_gate_notice}</p>
+      `;
+      const cards = [];
+      cards.push(`<div class="agent-box"><h3>Agent 1 · 证据整理（王嘉铭）</h3><p>${d.evidence.decision_summary}</p><p><strong>照片编号：</strong>${(d.evidence.evidence_bundle.photo_ids||[]).join("、") || "无"}</p></div>`);
+      cards.push(`<div class="agent-box"><h3>Agent 4 · 条款与时效（购买日口径）</h3><p>${d.timeline ? d.timeline.decision_summary : "已早停（待补件）"}</p></div>`);
+      cards.push(`<div class="agent-box"><h3>Agent 2 · 裁决出稿（余鹏飞）</h3><p>${d.draft ? d.draft.decision_summary : "已早停未出稿"}</p><p style="font-size:12px;">${d.draft ? d.draft.draft.draft_text : ""}</p></div>`);
+      const rev = d.review ? d.review.review_opinion : null;
+      const issuesHtml = rev && rev.issues.length ? `<ul>${rev.issues.map(x => `<li style="color:#b91c1c;">[${x.type}] ${x.detail}</li>`).join("")}</ul>` : "<p style='color:#15803d;'>未发现事实/条款/越权错误</p>";
+      cards.push(`<div class="agent-box"><h3>Agent 3 · 独立规则复核（隔离 reasoning）</h3><p>${rev ? rev.review_summary : "未触发复核（早停）"}</p>${rev ? issuesHtml : ""}</div>`);
+      document.getElementById("agentCards").innerHTML = cards.join("");
+      document.getElementById("humanGateBox").style.display = "block";
+      document.getElementById("confirmMsg").textContent = "";
+    }
+
+    async function loadLogs() {
+      if (!backendOnline) return;
+      const r = await fetch("/api/audit/logs?limit=12").then(x => x.json());
+      const tb = document.getElementById("auditBody");
+      if (!r.ok || !r.data.items.length) { tb.innerHTML = "<tr><td colspan='8'>暂无记录</td></tr>"; return; }
+      tb.innerHTML = r.data.items.map(it => {
+        if (it.event_type === "human_final_confirmation") {
+          const h = it.human_final_decision;
+          return `<tr style="background:#f0fdf4;"><td>${it.timestamp}</td><td><code>${it.trace_id}</code></td><td>${it.order_id}</td><td colspan="4"><strong>人工终审确认</strong>（${h.reviewer}）：${h.note}</td><td><span class="tag ok">${h.decision}</span></td></tr>`;
+        }
+        return `<tr><td>${it.timestamp}</td><td><code>${it.trace_id}</code></td><td>${it.order_id}</td><td>${(it.evidence_photo_ids||[]).join(", ")||"—"}</td><td>${it.policy_version}</td><td>${it.draft_conclusion}</td><td>${(it.review_opinion||{}).review_summary||"—"}</td><td><strong>${it.final_recommendation}</strong></td></tr>`;
+      }).join("");
+    }
+
+    document.getElementById("runNormalBtn").onclick = () => runAudit(false);
+    document.getElementById("runInjectedBtn").onclick = () => runAudit(true);
+    document.getElementById("refreshLogsBtn").onclick = loadLogs;
+    document.getElementById("confirmHumanBtn").onclick = async () => {
+      if (!lastResult) return;
+      const body = {
+        trace_id: lastResult.trace_id,
+        order_id: lastResult.order_id,
+        reviewer: document.getElementById("reviewerInput").value,
+        decision: document.getElementById("decisionSelect").value,
+        note: document.getElementById("noteInput").value
+      };
+      const res = await fetch("/api/audit/human-confirm", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body)
+      }).then(r => r.json());
+      const msg = document.getElementById("confirmMsg");
+      if (res.ok) { msg.style.color = "#15803d"; msg.textContent = "人工终审已写入审计日志：" + res.data.audit_id; loadLogs(); }
+      else { msg.style.color = "#b91c1c"; msg.textContent = "提交失败：" + res.error.msg; }
+    };
+    init();
+  </script>
+</body>
+</html>
