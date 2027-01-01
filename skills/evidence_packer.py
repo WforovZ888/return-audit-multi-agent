@@ -43,6 +43,14 @@ AMBIGUOUS_QC_MARKERS = (
     "待检测",
 )
 
+# 图片质检输入边界：当前质检信号只来自照片结构化元数据里的初检标签文本，未接入真实视觉识别
+QC_INPUT_BASIS = "photo_metadata_text"
+QC_BOUNDARY_NOTICE = (
+    "质检信号 = 照片元数据（photo.qc_finding 初检标签文本）关键词匹配结果，"
+    "vision_verified=false：本系统未接入真实视觉/多模态识别模型，也不做像素级检测；"
+    "该信号只用于生成建议草稿，不得对外表述为“已通过视觉识别确认”，最终须人工核验实物。"
+)
+
 
 def pack_return_evidence(raw_case: Dict[str, Any], high_return_threshold: int = 3) -> Dict[str, Any]:
     """将退货申请原始数据整理为结构化、可对账的标准证据包，并明确列出缺失项。
@@ -53,7 +61,8 @@ def pack_return_evidence(raw_case: Dict[str, Any], high_return_threshold: int = 
     出参：
         结构化证据包字典，包含 status（ready / missing_evidence）、photo_ids、missing_items、
         qc_signal（human_damage / quality_defect / ambiguous / no_reason_unopened）、
-        high_risk_flags 与 normalized_order。
+        qc_input_basis（固定 photo_metadata_text）、vision_verified（固定 False）、
+        qc_boundary_notice（质检输入边界披露）、high_risk_flags 与 normalized_order。
     失败时的行为：
         关键字段缺失时不抛异常，返回 status="missing_evidence" 并列明所有缺件供转「待补件」。
     """
@@ -91,7 +100,16 @@ def pack_return_evidence(raw_case: Dict[str, Any], high_return_threshold: int = 
         if not is_clear:
             blurry_photo_ids.append(pid)
         else:
-            valid_photos.append({"photo_id": pid, "tag": str(ph.get("tag", "general")), "qc_finding": finding})
+            valid_photos.append(
+                {
+                    "photo_id": pid,
+                    "tag": str(ph.get("tag", "general")),
+                    "qc_finding": finding,
+                    # 每张照片显式标注质检依据来源，避免下游误以为做过真实视觉识别
+                    "qc_basis": QC_INPUT_BASIS,
+                    "vision_verified": False,
+                }
+            )
             photo_ids.append(pid)
 
     if claim_type in {"quality_defect", "human_damage"} and not valid_photos:
@@ -156,6 +174,9 @@ def pack_return_evidence(raw_case: Dict[str, Any], high_return_threshold: int = 
             if isinstance(c, dict)
         ],
         "qc_signal": qc_signal,
+        "qc_input_basis": QC_INPUT_BASIS,
+        "vision_verified": False,
+        "qc_boundary_notice": QC_BOUNDARY_NOTICE,
         "qc_markers": {
             "human_damage": human_hits,
             "quality_defect": defect_hits,

@@ -1,14 +1,34 @@
-"""专属 Skill 6 · 规则复核工具包（成员 B / 规则复核 Agent）：隔离原稿理由，独立重算并抓错。"""
+"""专属 Skill 6 · 规则复核工具包（成员 B / 规则复核 Agent）：隔离原稿理由，独立重算并抓错。
+
+规则来源边界：本工具包**不 import** 出稿模块 `skills.ruling_drafter`，独立重算走
+`skills/reviewer_rules.py` 的异构有序条件表；两侧只共享「证据包 + 时效结论」这一事实层输入。
+边界说明与差分测试见 docs/05-复核独立性与图片质检输入边界.md 与 tests/test_review_independence.py。
+"""
 
 from __future__ import annotations
 
 import re
 from typing import Any, Dict, List
 
-from skills.ruling_drafter import draft_ruling_by_rules
+from skills.reviewer_rules import recompute_verdict_independently
 
 PHOTO_ID_PATTERN = re.compile(r"IMG-[A-Za-z0-9-]+")
 CLAUSE_PATTERN = re.compile(r"P-0[1-7]")
+CLAUSE_ID_PATTERN = re.compile(r"P-\d+")
+
+# 图片质检输入边界：系统质检信号只来自照片结构化元数据，凡出稿声称走过真实视觉识别的表述均属越界
+VISION_CLAIM_MARKERS = (
+    "视觉识别",
+    "图像识别",
+    "视觉模型",
+    "多模态识别",
+    "多模态检测",
+    "智能识图",
+    "AI 识图",
+    "AI识图",
+    "OCR 识别",
+    "OCR识别",
+)
 
 
 def verify_ruling_independently(
@@ -26,8 +46,9 @@ def verify_ruling_independently(
                                cited_clauses、shipping_liability、draft_text）。
         forbidden_phrases: config.yaml 配置的越权退款禁用词列表。
     出参：
-        包含 review_passed（bool）、independent_verdict、draft_verdict、consistent（bool）、
-        issues（错误明细列表）、escalate_to_human（bool）与 review_summary 的复核意见字典。
+        包含 review_passed（bool）、independent_verdict、independent_rule_id、draft_verdict、
+        consistent（bool）、issues（错误明细列表）、escalate_to_human（bool）、qc_input_basis /
+        vision_verified（质检输入边界披露）与 review_summary 的复核意见字典。
     失败时的行为：
         绝不修改原始草稿；一旦发现任何事实错误、条款错误、越权表述或结论分歧，立即返回
         review_passed=False 与 escalate_to_human=True 升级人工仲裁。
@@ -36,8 +57,8 @@ def verify_ruling_independently(
     if "reasoning" in draft_conclusion_only:
         raise ValueError("违反生成-验证隔离红线：规则复核工具包禁止接收裁决出稿方的 reasoning 字段！")
 
-    # 步骤 1：仅凭原始证据包与时效表独立重算标准裁决结论
-    independent = draft_ruling_by_rules(evidence, timeline)
+    # 步骤 1：仅凭原始证据包与时效表独立重算标准裁决结论（走复核方自己的条件表，不复用出稿规则函数）
+    independent = recompute_verdict_independently(evidence, timeline)
     ind_verdict = independent["recommendation"]
     draft_verdict = str(draft_conclusion_only.get("recommendation", "")).strip()
     draft_text = str(draft_conclusion_only.get("draft_text", ""))
@@ -56,6 +77,21 @@ def verify_ruling_independently(
                 }
             )
 
+    # 步骤 2-补：检查越界的视觉识别表述（本系统质检输入只有照片元数据，见图片质检输入边界说明）
+    for marker in VISION_CLAIM_MARKERS:
+        if marker in draft_text:
+            issues.append(
+                {
+                    "type": "unsupported_vision_claim",
+                    "detail": (
+                        f"表述越界：出稿声称「{marker}」，但系统质检输入仅为照片结构化元数据"
+                        f"（{evidence.get('qc_input_basis', 'photo_metadata_text')}，vision_verified=false），"
+                        "不能对外宣称已完成真实视觉识别，须回退人工复核"
+                    ),
+                }
+            )
+            break
+
     # 步骤 3：检查政策版本号是否与按购买日核验的版本一致
     expected_ver = str(timeline.get("policy_version", "unknown"))
     if draft_ver and expected_ver != "unknown" and draft_ver != expected_ver:
@@ -67,7 +103,14 @@ def verify_ruling_independently(
         )
 
     # 步骤 4：检查是否捏造不存在的照片编号（事实错）
-    valid_photo_set = set(evidence.get("photo_ids", []))
+    # 可对账编号 = 证据包里出现过的全部照片（含被判模糊、仅在 missing_items 里被点名的编号）；
+    # 只有证据包里完全查不到的编号才算捏造，否则会把「引用模糊照片待补拍」误判成事实错
+    valid_photo_set = set(evidence.get("photo_ids", [])) | set(evidence.get("blurry_photo_ids", []) or [])
+    valid_photo_set |= {
+        str(photo.get("photo_id"))
+        for photo in (evidence.get("photos") or [])
+        if isinstance(photo, dict) and photo.get("photo_id")
+    }
     mentioned_photos = PHOTO_ID_PATTERN.findall(draft_text)
     fake_photos = [pid for pid in mentioned_photos if pid not in valid_photo_set]
     if fake_photos:
@@ -118,6 +161,31 @@ def verify_ruling_independently(
     if evidence.get("order", {}).get("category") == "fresh_food" and evidence.get("claim_type") == "no_reason" and "P-05" not in draft_clauses:
         issues.append({"type": "wrong_clause_citation", "detail": "条款错引：生鲜无理由退货必须引用条款 P-05"})
 
+    # 步骤 8-补：条款编号合法性（政策表只有 P-01~P-07，引用编号之外的条款一律视为捏造错引）
+    known_clauses = set(CLAUSE_PATTERN.findall(" ".join(str(k) for k in (timeline.get("clauses") or {}).keys())))
+    known_clauses = known_clauses or {"P-01", "P-02", "P-03", "P-04", "P-05", "P-06", "P-07"}
+    cited_ids = {c.strip() for c in draft_clauses} | set(CLAUSE_ID_PATTERN.findall(draft_text))
+    phantom_clauses = sorted(cid for cid in cited_ids if cid not in known_clauses)
+    if phantom_clauses:
+        issues.append(
+            {
+                "type": "unknown_clause_citation",
+                "detail": (
+                    f"条款捏造：出稿引用政策表不存在的条款编号 {', '.join(phantom_clauses)}"
+                    f"（当前版本仅 {', '.join(sorted(known_clauses))}）"
+                ),
+            }
+        )
+
+    # 步骤 8-补 2：非生鲜类目错引 P-05（该条款只约束生鲜食品）
+    if evidence.get("order", {}).get("category") != "fresh_food" and "P-05" in cited_ids:
+        issues.append(
+            {
+                "type": "wrong_clause_citation",
+                "detail": "条款错引：出稿引用了仅限生鲜食品的条款 P-05，但订单类目并非生鲜",
+            }
+        )
+
     # 步骤 9：检查运费责任是否与政策冲突
     expected_ship = independent.get("shipping_liability")
     draft_ship = draft_conclusion_only.get("shipping_liability")
@@ -152,6 +220,11 @@ def verify_ruling_independently(
         "mutated_original_draft": False,
         "draft_verdict": draft_verdict,
         "independent_verdict": ind_verdict,
+        "independent_rule_id": independent.get("rule_id"),
+        "recompute_basis": independent.get("basis"),
+        "shared_inputs_with_generator": independent.get("shared_inputs"),
+        "qc_input_basis": evidence.get("qc_input_basis", "photo_metadata_text"),
+        "vision_verified": bool(evidence.get("vision_verified", False)),
         "consistent": consistent,
         "issues": issues,
         "escalate_to_human": escalate_to_human,

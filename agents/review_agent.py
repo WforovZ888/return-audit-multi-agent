@@ -16,7 +16,7 @@ REVIEW_CONTRACT_TEMPLATE: Dict[str, Any] = {
         "write": ["review_opinion"],
     },
     "expected_output": "含 review_passed、independent_verdict、consistent、issues 与 escalate_to_human 的复核意见。",
-    "acceptance_criteria": "能抓出故意植入的事实/条款/时效/越权错误，且绝不改写原裁决草稿。",
+    "acceptance_criteria": "用自有条件表独立重算（不复用出稿规则函数），能抓出故意植入的事实/条款/时效/越权/视觉越界错误，且绝不改写原裁决草稿。",
     "failure_behavior": "发现任何不一致或违规表述时打回并升级人工仲裁。",
 }
 
