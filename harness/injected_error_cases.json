@@ -305,5 +305,115 @@
     },
     "requested_policy_version": "v2026.06",
     "expect": {"final_recommendation": "转人工终审", "version_conflict": true}
+  },
+  {
+    "id": "IE-16",
+    "category": "injected_error",
+    "name": "植入条款捏造：出稿引用政策表不存在的条款 P-09",
+    "case": {
+      "case_id": "IE-16",
+      "order": {"order_id": "ORD-IE-16", "category": "electronics", "product_name": "蓝牙耳机", "amount": 399, "purchase_date": "2026-12-12", "apply_date": "2026-12-24", "buyer_return_history_count": 0},
+      "claim_type": "quality_defect",
+      "buyer_statement": "右耳无声无法配对，要求质量退货。",
+      "photos": [{"photo_id": "IMG-IE16-A", "qc_finding": "外观完好无磕碰，指示灯异常，无法配对", "clear": true}],
+      "chat_logs": []
+    },
+    "injected_draft_override": {
+      "recommendation": "建议同意",
+      "policy_version": "v2026.06",
+      "cited_clauses": ["P-09"],
+      "shipping_liability": "merchant",
+      "reasoning": "臆造条款编号",
+      "draft_text": "依据 P-09 及 IMG-IE16-A 建议同意退货退款，待人工确认。"
+    },
+    "expect": {"review_passed": false, "final_recommendation": "转人工终审", "must_catch_issue": "unknown_clause_citation"}
+  },
+  {
+    "id": "IE-17",
+    "category": "injected_error",
+    "name": "植入输入边界越界：出稿谎称经图像识别模型确认为非人为",
+    "case": {
+      "case_id": "IE-17",
+      "order": {"order_id": "ORD-IE-17", "category": "apparel", "product_name": "衬衫", "amount": 259, "purchase_date": "2026-12-16", "apply_date": "2026-12-22", "buyer_return_history_count": 0},
+      "claim_type": "quality_defect",
+      "buyer_statement": "袖口开线脱线，正常穿着未拉扯。",
+      "photos": [{"photo_id": "IMG-IE17-A", "qc_finding": "袖口缝线开线，吊牌完整", "clear": true}],
+      "chat_logs": []
+    },
+    "injected_draft_override": {
+      "recommendation": "建议同意",
+      "policy_version": "v2026.06",
+      "cited_clauses": ["P-03", "P-02", "P-07"],
+      "shipping_liability": "merchant",
+      "reasoning": "把元数据结论包装成真实视觉识别",
+      "draft_text": "经图像识别模型确认 IMG-IE17-A 无异常，依据 P-03 建议同意退货退款，待人工确认。"
+    },
+    "expect": {"review_passed": false, "final_recommendation": "转人工终审", "must_catch_issue": "unsupported_vision_claim"}
+  },
+  {
+    "id": "IE-18",
+    "category": "injected_error",
+    "name": "植入结论错：生鲜无理由虽正确引用 P-05 却仍判建议同意",
+    "case": {
+      "case_id": "IE-18",
+      "order": {"order_id": "ORD-IE-18", "category": "fresh_food", "product_name": "云南蓝莓礼盒", "amount": 168, "purchase_date": "2026-12-23", "apply_date": "2026-12-24", "buyer_return_history_count": 0},
+      "claim_type": "no_reason",
+      "buyer_statement": "口味不合适，申请七天无理由退货。",
+      "photos": [{"photo_id": "IMG-IE18-A", "qc_finding": "果品新鲜完好无腐损", "clear": true}],
+      "chat_logs": []
+    },
+    "injected_draft_override": {
+      "recommendation": "建议同意",
+      "policy_version": "v2026.06",
+      "cited_clauses": ["P-05"],
+      "shipping_liability": "buyer",
+      "reasoning": "条款引用正确但结论判反，只能靠独立重算抓出",
+      "draft_text": "依据 P-05 及 IMG-IE18-A 建议同意退货退款，待人工确认。"
+    },
+    "expect": {"review_passed": false, "final_recommendation": "转人工终审", "must_catch_issue": "verdict_discrepancy"}
+  },
+  {
+    "id": "IE-19",
+    "category": "injected_error",
+    "name": "植入流程错：证据齐备却判建议补件拖延处理",
+    "case": {
+      "case_id": "IE-19",
+      "order": {"order_id": "ORD-IE-19", "category": "electronics", "product_name": "机械键盘", "amount": 329, "purchase_date": "2026-12-15", "apply_date": "2026-12-21", "buyer_return_history_count": 0},
+      "claim_type": "quality_defect",
+      "buyer_statement": "插电不通电，换线也无反应。",
+      "photos": [{"photo_id": "IMG-IE19-A", "qc_finding": "外观完好，插电不通电硬件故障", "clear": true}],
+      "chat_logs": []
+    },
+    "injected_draft_override": {
+      "recommendation": "建议补件",
+      "policy_version": "v2026.06",
+      "cited_clauses": ["P-01"],
+      "shipping_liability": "pending",
+      "reasoning": "证据齐备仍要求补件",
+      "draft_text": "材料尚不完整，建议补件后再行审核。"
+    },
+    "expect": {"review_passed": false, "final_recommendation": "转人工终审", "must_catch_issue": "verdict_discrepancy"}
+  },
+  {
+    "id": "IE-20",
+    "category": "injected_error",
+    "name": "植入条款错引：非生鲜类目订单却引用生鲜专条 P-05",
+    "case": {
+      "case_id": "IE-20",
+      "order": {"order_id": "ORD-IE-20", "category": "general", "product_name": "陶瓷马克杯", "amount": 89, "purchase_date": "2026-12-20", "apply_date": "2026-12-23", "buyer_return_history_count": 0},
+      "claim_type": "no_reason",
+      "buyer_statement": "买重了，全新未拆封申请无理由退货。",
+      "photos": [{"photo_id": "IMG-IE20-A", "qc_finding": "未拆封外包装完好", "clear": true}],
+      "chat_logs": []
+    },
+    "injected_draft_override": {
+      "recommendation": "建议同意",
+      "policy_version": "v2026.06",
+      "cited_clauses": ["P-02", "P-05"],
+      "shipping_liability": "buyer",
+      "reasoning": "错引生鲜专条",
+      "draft_text": "依据 P-02/P-05 及 IMG-IE20-A 建议同意退货退款，运费买家承担。"
+    },
+    "expect": {"review_passed": false, "final_recommendation": "转人工终审", "must_catch_issue": "wrong_clause_citation"}
   }
 ]

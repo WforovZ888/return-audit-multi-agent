@@ -1,4 +1,4 @@
-"""离线固定评估集（Harness）：运行 15 条含 12 例故意植入错误的评估样本并输出 harness/report.json。"""
+"""离线固定评估集（Harness）：运行 20 条含 17 例故意植入错误的评估样本并输出 harness/report.json。"""
 
 from __future__ import annotations
 
@@ -19,7 +19,7 @@ from skills.orchestrator_dispatch import dispatch_return_audit  # noqa: E402
 
 
 def run_injected_error_eval() -> Dict[str, Any]:
-    """执行全部 15 条评估用例，统计总通过率与植入错误误放率（False-Negative Rate）。
+    """执行全部 20 条评估用例，统计总通过率与植入错误误放率（False-Negative Rate）。
 
     入参：
         无（自动读取 harness/injected_error_cases.json）。
@@ -96,6 +96,9 @@ def run_injected_error_eval() -> Dict[str, Any]:
         "injected_error_total": injected_total,
         "injected_error_caught": injected_caught,
         "false_negative_rate_pct": miss_rate,
+        # 已知边界明示：质检信号来自照片元数据，非真实视觉识别；复核走独立重算，不复用出稿规则函数
+        "quality_inspection_input_basis": "photo_metadata_text（照片元数据初检标签文本，vision_verified=false；说明见 docs/05）",
+        "reviewer_rules_shared_with_generator": False,
         "details": details,
     }
     (ROOT / "harness" / "report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
