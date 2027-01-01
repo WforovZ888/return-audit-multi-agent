@@ -2,10 +2,35 @@
 
 from __future__ import annotations
 
-from typing import Any, Dict, Optional
+import re
+from typing import Any, Dict, Optional, Tuple
 
 from core.llm import call_chat_completion
 from skills.ruling_drafter import draft_ruling_by_rules
+
+# 大模型润色稿必须保留的两项硬性内容：具体条款编号 + 人工终审声明
+CLAUSE_ID_PATTERN = re.compile(r"P-0[1-7]")
+HUMAN_GATE_MARKERS = ("人工终审", "人工确认", "人工复核", "人工裁决")
+
+
+def check_polished_draft_text(text: str) -> Tuple[bool, str]:
+    """校验大模型润色后的建议稿是否仍满足出稿硬性要求（条款编号 + 人工确认声明）。
+
+    入参：
+        text: 大模型返回的润色稿正文。
+    出参：
+        (是否采纳, 判定原因) 二元组；原因取 accepted / empty_polished_text /
+        polished_text_missing_clause_citation / polished_text_missing_human_gate_notice。
+    失败时的行为：
+        不抛异常；任一硬性内容缺失都返回未采纳，由调用方回退确定性规则基线草稿。
+    """
+    if not text.strip():
+        return False, "empty_polished_text"
+    if not CLAUSE_ID_PATTERN.search(text):
+        return False, "polished_text_missing_clause_citation"
+    if not any(marker in text for marker in HUMAN_GATE_MARKERS):
+        return False, "polished_text_missing_human_gate_notice"
+    return True, "accepted"
 
 RULING_CONTRACT_TEMPLATE: Dict[str, Any] = {
     "agent_id": "ruling_drafter",
@@ -36,9 +61,11 @@ def run_ruling_agent(
         config: 系统配置字典。
         override_llm: 可选请求级大模型配置覆盖。
     出参：
-        包含 agent_id、status、draft（含 reasoning，供日志归档但对复核方隔离）与 llm_meta 的字典。
+        包含 agent_id、status、draft（含 reasoning，供日志归档但对复核方隔离）与 llm_meta
+        （含 post_check：润色稿是否被后置校验采纳）的字典。
     失败时的行为：
-        外部模型未配置或超时时自动保留规则基线草稿并标明 degraded=True；绝不调用任何退款接口。
+        外部模型未配置或超时时自动保留规则基线草稿并标明 degraded=True；润色稿丢失条款编号或
+        人工终审声明时置 post_check=rejected:* 并回退基线正文；绝不调用任何退款接口。
     """
     baseline = draft_ruling_by_rules(evidence_bundle, timeline_result)
 
@@ -65,8 +92,14 @@ def run_ruling_agent(
     )
 
     draft = dict(baseline)
+    post_check = "skipped_no_real_llm"
     if llm_res["used_real_llm"] and llm_res["content"]:
-        draft["draft_text"] = llm_res["content"]
+        # 后置校验：模型润色稿若丢失条款编号或人工终审声明，直接弃用并回退规则基线正文，
+        # 避免「结构化字段正确、但对外话术既无条款又无人工闸门」的草稿被人工直接采信
+        accepted, reason = check_polished_draft_text(llm_res["content"])
+        post_check = "accepted" if accepted else f"rejected:{reason}"
+        if accepted:
+            draft["draft_text"] = llm_res["content"]
 
     return {
         "agent_id": "ruling_drafter",
@@ -77,6 +110,7 @@ def run_ruling_agent(
         "llm_meta": {
             "used_real_llm": bool(llm_res["used_real_llm"]),
             "degraded": not bool(llm_res["used_real_llm"]),
+            "post_check": post_check,
             "provider": llm_res["provider"],
             "model": llm_res["model"],
             "request_id": llm_res["request_id"],
