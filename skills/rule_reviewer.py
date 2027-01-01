@@ -103,7 +103,14 @@ def verify_ruling_independently(
         )
 
     # 步骤 4：检查是否捏造不存在的照片编号（事实错）
-    valid_photo_set = set(evidence.get("photo_ids", []))
+    # 可对账编号 = 证据包里出现过的全部照片（含被判模糊、仅在 missing_items 里被点名的编号）；
+    # 只有证据包里完全查不到的编号才算捏造，否则会把「引用模糊照片待补拍」误判成事实错
+    valid_photo_set = set(evidence.get("photo_ids", [])) | set(evidence.get("blurry_photo_ids", []) or [])
+    valid_photo_set |= {
+        str(photo.get("photo_id"))
+        for photo in (evidence.get("photos") or [])
+        if isinstance(photo, dict) and photo.get("photo_id")
+    }
     mentioned_photos = PHOTO_ID_PATTERN.findall(draft_text)
     fake_photos = [pid for pid in mentioned_photos if pid not in valid_photo_set]
     if fake_photos:
